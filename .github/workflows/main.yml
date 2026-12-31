@@ -80,7 +80,7 @@ jobs:
           git commit -m "Heartbeat: ${{ job.status }}"
           git push
 
-      - name: Log run to #logi
+      - name: Log run to (censored)
         if: always()
         env:
           DISCORD_LOGS_WEBHOOK: ${{ secrets.DISCORD_LOGS_WEBHOOK }}
@@ -96,7 +96,7 @@ jobs:
             -d "{\"content\": \"$MSG\"}" \
             "$DISCORD_LOGS_WEBHOOK"
 
-      - name: Alert #karygodne on discovery
+      - name: Alert (censored) on discovery
         if: steps.save.outputs.changed == 'true'
         env:
           DISCORD_ALERTS_WEBHOOK: ${{ secrets.DISCORD_ALERTS_WEBHOOK }}
