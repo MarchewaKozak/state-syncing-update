@@ -50,6 +50,7 @@ jobs:
         run: python runner/sync.py
 
       - name: Save updates
+        id: save
         working-directory: data
         run: |
           if [[ -n $(git status --porcelain) ]]; then
@@ -58,4 +59,32 @@ jobs:
             git add .
             git commit -m "Update state"
             git push
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=false" >> "$GITHUB_OUTPUT"
           fi
+
+      - name: Log run to #logi
+        if: always()
+        env:
+          DISCORD_LOGS_WEBHOOK: ${{ secrets.DISCORD_LOGS_WEBHOOK }}
+          CHANGED: ${{ steps.save.outputs.changed }}
+        run: |
+          STATUS="${{ job.status }}"
+          if [[ "$CHANGED" == "true" ]]; then
+            MSG="✅ Run completed (${STATUS}) — **New changes saved!** ($(date -u +'%Y-%m-%d %H:%M UTC'))"
+          else
+            MSG="⚪ Run completed (${STATUS}) — No changes. ($(date -u +'%Y-%m-%d %H:%M UTC'))"
+          fi
+          curl -H "Content-Type: application/json" \
+            -d "{\"content\": \"$MSG\"}" \
+            "$DISCORD_LOGS_WEBHOOK"
+
+      - name: Alert #karygodne on discovery
+        if: steps.save.outputs.changed == 'true'
+        env:
+          DISCORD_ALERTS_WEBHOOK: ${{ secrets.DISCORD_ALERTS_WEBHOOK }}
+        run: |
+          curl -H "Content-Type: application/json" \
+            -d '{"content": "<@YOUR_DISCORD_USER_ID> 🚨 Something new was discovered and saved!"}' \
+            "$DISCORD_ALERTS_WEBHOOK"
