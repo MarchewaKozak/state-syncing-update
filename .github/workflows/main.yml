@@ -30,19 +30,23 @@ jobs:
       - name: Run sync
         env:
           DATA_DIR: data
-          API_KEY: ${{ secrets.API_KEY }}
           API_URL: ${{ secrets.API_URL }}
-          FIELD_MASK: ${{ secrets.FIELD_MASK }}
-          TARGET_LAT: ${{ secrets.TARGET_LAT }}
-          TARGET_LNG: ${{ secrets.TARGET_LNG }}
+          API_HEADERS: ${{ secrets.API_HEADERS }}
+          API_PAYLOAD: ${{ secrets.API_PAYLOAD }}
+          LIST_KEY: ${{ secrets.LIST_KEY }}
+          FIELD_MAP: ${{ secrets.FIELD_MAP }}
+          FIELD_LABELS: ${{ secrets.FIELD_LABELS }}
           ALERT_TITLE: ${{ secrets.ALERT_TITLE }}
-          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
-          DISCORD_USER_ID: ${{ secrets.DISCORD_USER_ID }}
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-          EMAIL_FROM: ${{ secrets.EMAIL_FROM }}
-          EMAIL_TO: ${{ secrets.EMAIL_TO }}
-          EMAIL_APP_PASSWORD: ${{ secrets.EMAIL_APP_PASSWORD }}
+          LOCAL_TZ: ${{ secrets.LOCAL_TZ }}
+          NOTIFY_C1_URL: ${{ secrets.NOTIFY_C1_URL }}
+          NOTIFY_C1_ID: ${{ secrets.NOTIFY_C1_ID }}
+          NOTIFY_C2_TOKEN: ${{ secrets.NOTIFY_C2_TOKEN }}
+          NOTIFY_C2_TARGET: ${{ secrets.NOTIFY_C2_TARGET }}
+          NOTIFY_C2_BASE: ${{ secrets.NOTIFY_C2_BASE }}
+          NOTIFY_C3_FROM: ${{ secrets.NOTIFY_C3_FROM }}
+          NOTIFY_C3_TO: ${{ secrets.NOTIFY_C3_TO }}
+          NOTIFY_C3_PASS: ${{ secrets.NOTIFY_C3_PASS }}
+          NOTIFY_C3_HOST: ${{ secrets.NOTIFY_C3_HOST }}
         run: python runner/sync.py
 
       - name: Save updates
