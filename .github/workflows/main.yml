@@ -2,6 +2,11 @@ name: State Sync
 
 on:
   workflow_dispatch:
+  schedule:
+    - cron: '17 * * * *' # runs every hour at :17 past the hour (UTC)
+
+permissions:
+  contents: write
 
 jobs:
   sync:
@@ -64,6 +69,17 @@ jobs:
             echo "changed=false" >> "$GITHUB_OUTPUT"
           fi
 
+      - name: Update heartbeat file
+        if: always()
+        working-directory: runner
+        run: |
+          echo "$(date -u +'%Y-%m-%d %H:%M UTC') - ${{ job.status }}" > last_run.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add last_run.txt
+          git commit -m "Heartbeat: ${{ job.status }}"
+          git push
+
       - name: Log run to #logi
         if: always()
         env:
@@ -72,9 +88,9 @@ jobs:
         run: |
           STATUS="${{ job.status }}"
           if [[ "$CHANGED" == "true" ]]; then
-            MSG="✅ Run completed (${STATUS}) — **New changes saved!** ($(date -u +'%Y-%m-%d %H:%M UTC'))"
+            MSG="Run completed (${STATUS}). Changes saved. ($(date -u +'%Y-%m-%d %H:%M UTC'))"
           else
-            MSG="⚪ Run completed (${STATUS}) — No changes. ($(date -u +'%Y-%m-%d %H:%M UTC'))"
+            MSG="Run completed (${STATUS}). No changes. ($(date -u +'%Y-%m-%d %H:%M UTC'))"
           fi
           curl -H "Content-Type: application/json" \
             -d "{\"content\": \"$MSG\"}" \
@@ -86,5 +102,5 @@ jobs:
           DISCORD_ALERTS_WEBHOOK: ${{ secrets.DISCORD_ALERTS_WEBHOOK }}
         run: |
           curl -H "Content-Type: application/json" \
-            -d '{"content": "<@YOUR_DISCORD_USER_ID> 🚨 Something new was discovered and saved!"}' \
+            -d '{"content": "<@YOUR_DISCORD_USER_ID> New changes detected and saved."}' \
             "$DISCORD_ALERTS_WEBHOOK"
