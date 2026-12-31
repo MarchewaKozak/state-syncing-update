@@ -102,5 +102,5 @@ jobs:
           DISCORD_ALERTS_WEBHOOK: ${{ secrets.DISCORD_ALERTS_WEBHOOK }}
         run: |
           curl -H "Content-Type: application/json" \
-            -d '{"content": "<@YOUR_DISCORD_USER_ID> New changes detected and saved."}' \
+            -d '{"content": "<@807514675880656906> New changes detected and saved."}' \
             "$DISCORD_ALERTS_WEBHOOK"
